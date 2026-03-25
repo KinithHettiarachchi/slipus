@@ -1,0 +1,75 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<OutputType>WinExe</OutputType>
+		<TargetFramework>net10.0-windows</TargetFramework>
+		<Nullable>enable</Nullable>
+		<UseWindowsForms>true</UseWindowsForms>
+		<ImplicitUsings>enable</ImplicitUsings>
+
+		<!-- Security hardening -->
+		<TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+		<WarningLevel>5</WarningLevel>
+		<EnableNETAnalyzers>true</EnableNETAnalyzers>
+		<AnalysisLevel>latest</AnalysisLevel>
+		<EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+
+		<!-- Prevent tampering -->
+		<SignAssembly>false</SignAssembly>
+		<PublishTrimmed>false</PublishTrimmed>
+		<StartupObject>Slipus.Program</StartupObject>
+		<ApplicationIcon>bin\Debug\net10.0-windows\icon.ico</ApplicationIcon>
+
+		<!-- Enable runtime configuration for custom assembly probing -->
+		<GenerateRuntimeConfigurationFiles>true</GenerateRuntimeConfigurationFiles>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="DocumentFormat.OpenXml" Version="3.4.1" />
+		<PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3856.49" />
+		<PackageReference Include="NPOI" Version="2.7.6" />
+		<PackageReference Include="System.Text.Json" Version="10.0.5" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<COMReference Include="Microsoft.Office.Interop.Excel">
+			<WrapperTool>tlbimp</WrapperTool>
+			<VersionMinor>9</VersionMinor>
+			<VersionMajor>1</VersionMajor>
+			<Guid>00020813-0000-0000-c000-000000000046</Guid>
+			<Lcid>0</Lcid>
+			<Isolated>false</Isolated>
+			<EmbedInteropTypes>true</EmbedInteropTypes>
+		</COMReference>
+	</ItemGroup>
+
+	<ItemGroup>
+	  <Content Include="bin\Debug\net10.0-windows\icon.ico" />
+	</ItemGroup>
+
+	<!-- Target to move dependencies to lib folder after build -->
+	<Target Name="MoveDependenciesToLib" AfterTargets="Build">
+		<PropertyGroup>
+			<LibFolder>$(OutputPath)lib\</LibFolder>
+		</PropertyGroup>
+
+		<!-- Create lib folder -->
+		<MakeDir Directories="$(LibFolder)" />
+
+		<!-- Move all DLLs except the main assembly to lib folder -->
+		<ItemGroup>
+			<DllsToMove Include="$(OutputPath)*.dll" />
+			<DllsToMove Remove="$(OutputPath)$(AssemblyName).dll" />
+			<PdbsToMove Include="$(OutputPath)*.pdb" Exclude="$(OutputPath)$(AssemblyName).pdb" />
+		</ItemGroup>
+
+		<!-- Move DLLs -->
+		<Move SourceFiles="@(DllsToMove)" DestinationFolder="$(LibFolder)" OverwriteReadOnlyFiles="true" />
+
+		<!-- Move PDBs (debug symbols) -->
+		<Move SourceFiles="@(PdbsToMove)" DestinationFolder="$(LibFolder)" OverwriteReadOnlyFiles="true" ContinueOnError="true" />
+
+		<Message Text="Moved dependencies to lib folder" Importance="high" />
+	</Target>
+
+</Project>

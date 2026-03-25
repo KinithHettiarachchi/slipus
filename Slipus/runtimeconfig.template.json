@@ -1,0 +1,10 @@
+{
+  "runtimeOptions": {
+    "additionalProbingPaths": [
+      "./lib"
+    ],
+    "configProperties": {
+      "System.Runtime.Loader.UseRidGraph": true
+    }
+  }
+}
